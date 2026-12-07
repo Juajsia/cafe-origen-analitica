@@ -134,3 +134,43 @@
 - **Causa:** Ambas funciones calculaban `total / ventasValidas` sin comprobar que `ventasValidas` fuera cero.
 - **Corrección:** Ambas implementaciones devuelven `0` cuando no existen ventas válidas; de este modo no realizan una división entre cero.
 - **Demostración actual:** Las dos pruebas de ticket promedio sin ventas mostraron `OK`, y el reporte presentó `COP 0` y no `NaN`.
+
+## Predicción de operaciones
+
+Si `n = 10`, y se cuenta una operación por cada elemento visitado y por cada comparación:
+
+| Función          | Operaciones |
+| ---------------- | ----------: |
+| `totalVendido`   |          10 |
+| `ventaMayor`     |          20 |
+| `totalPorCiudad` |          20 |
+| `primeraVenta`   |           1 |
+
+`primeraVenta` cuenta como 1 si solo accede al primer elemento del arreglo, por ejemplo, `ventas[0]`.
+
+## Resultados de las operaciones de src/medir.js
+
+```
+ node .\src\medir.js
+┌─────────┬────────┬──────────────┬────────────┬────────────────┬──────────────┐
+│ (index) │ n      │ totalVendido │ ventaMayor │ totalPorCiudad │ primeraVenta │
+├─────────┼────────┼──────────────┼────────────┼────────────────┼──────────────┤
+│ 0       │ 100    │ 100          │ 200        │ 200            │ 1            │
+│ 1       │ 1000   │ 1000         │ 2000       │ 2000           │ 1            │
+│ 2       │ 10000  │ 10000        │ 20000      │ 20000          │ 1            │
+│ 3       │ 100000 │ 100000       │ 200000     │ 200000         │ 1            │
+└─────────┴────────┴──────────────┴────────────┴────────────────┴──────────────┘
+```
+
+## Comparación y clasificación
+
+Los resultados coinciden con las predicciones: al multiplicar `n` por 10, las operaciones de las funciones que recorren las ventas también se multiplican por 10. `primeraVenta` mantiene el mismo costo.
+
+| Función          |      Operaciones observadas | Clasificación | Justificación                                                                         |
+| ---------------- | --------------------------: | ------------- | ------------------------------------------------------------------------------------- |
+| `totalVendido`   | 100, 1.000, 10.000, 100.000 | **O(n)**      | Recorre cada venta una vez; suma una operación por visita.                            |
+| `ventaMayor`     | 200, 2.000, 20.000, 200.000 | **O(n)**      | Recorre las ventas y cuenta una visita y una comparación por elemento: `2n`.          |
+| `totalPorCiudad` | 200, 2.000, 20.000, 200.000 | **O(n)**      | Recorre las ventas una vez y cuenta una visita y una comprobación por elemento: `2n`. |
+| `primeraVenta`   |                  1, 1, 1, 1 | **O(1)**      | Accede directamente a `ventas[0]`, sin recorrer el arreglo.                           |
+
+Ninguna de estas funciones es **O(n²)**: no hay un bucle anidado que recorra las ventas repetidamente. En `totalPorCiudad`, las operaciones sobre el objeto de totales se consideran de costo constante promedio; por eso, el recorrido sigue siendo lineal.
