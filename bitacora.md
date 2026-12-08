@@ -174,3 +174,67 @@ Los resultados coinciden con las predicciones: al multiplicar `n` por 10, las op
 | `primeraVenta`   |                  1, 1, 1, 1 | **O(1)**      | Accede directamente a `ventas[0]`, sin recorrer el arreglo.                           |
 
 Ninguna de estas funciones es **O(n²)**: no hay un bucle anidado que recorra las ventas repetidamente. En `totalPorCiudad`, las operaciones sobre el objeto de totales se consideran de costo constante promedio; por eso, el recorrido sigue siendo lineal.
+
+## Traza con 5 ventas
+
+Para la traza, uso estos clientes: `C01`, `C02`, `C01`, `C03`, `C02`. La tabla cuenta las comparaciones de clientes (`===`) entre pares de ventas.
+
+| `i` | `j` | Comparación   | Resultado | `recurrentes` después |
+| --: | --: | ------------- | --------- | --------------------- |
+|   0 |   1 | `C01 === C02` | Falso     | `[]`                  |
+|   0 |   2 | `C01 === C01` | Verdadero | `[C01]`               |
+|   0 |   3 | `C01 === C03` | Falso     | `[C01]`               |
+|   0 |   4 | `C01 === C02` | Falso     | `[C01]`               |
+|   1 |   2 | `C02 === C01` | Falso     | `[C01]`               |
+|   1 |   3 | `C02 === C03` | Falso     | `[C01]`               |
+|   1 |   4 | `C02 === C02` | Verdadero | `[C01, C02]`          |
+|   2 |   3 | `C01 === C03` | Falso     | `[C01, C02]`          |
+|   2 |   4 | `C01 === C02` | Falso     | `[C01, C02]`          |
+|   3 |   4 | `C03 === C02` | Falso     | `[C01, C02]`          |
+
+Con 5 ventas, la comparación `ventas[i].cliente === ventas[j].cliente` se realiza **10 veces**. La llamada a `includes` también puede hacer comparaciones internas cuando los clientes coinciden; esas dependen del contenido de `recurrentes` y no están contadas en la tabla.
+
+## Generalización
+
+Para `n` ventas, los bucles comparan cada par de ventas una vez:
+
+\[
+(n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}
+\]
+
+su crecimiento es **O(n²)**.
+
+## Medición del tiempo de ejecución
+
+Medí el tiempo de `clientesRecurrentes` con distintos tamaños de arreglo usando `console.time` y `console.timeEnd`.
+
+|      n |     Tiempo |
+| -----: | ---------: |
+|  1.000 |   5,363 ms |
+|  2.000 |  11,368 ms |
+|  4.000 |  40,759 ms |
+|  8.000 | 185,871 ms |
+| 16.000 | 812,182 ms |
+
+Al duplicar `n`, el tiempo aumenta aproximadamente entre 2 y 4 veces en estas mediciones. El aumento no es exactamente constante porque influyen los datos generados y las variaciones del entorno. Aun así, la tendencia es compatible con un crecimiento cuadrático: la función compara cada venta con las que vienen después, por lo que realiza alrededor de \(n(n-1)/2\) comparaciones. Si `n` se duplica, la cantidad de comparaciones se acerca a cuadruplicarse.
+
+## Estimación para arreglos mayores
+
+Tomando como referencia los 812,182 ms medidos con 16.000 ventas y suponiendo crecimiento cuadrático:
+
+|         n | Tiempo estimado |
+| --------: | --------------: |
+|   100.000 |          31,7 s |
+| 1.000.000 |        52,9 min |
+
+La estimación para 100.000 ventas es menor a dos minutos, así que se puede ejecutar esa prueba para comparar el tiempo real con la estimación. No ejecuté la medición aquí; estos valores son estimaciones basadas en los datos anteriores.
+
+## Costo de `recurrentes.includes`
+
+`includes` busca un cliente recorriendo el arreglo `recurrentes`. Por eso, cuando se encuentra un cliente repetido, comprobar si ya está registrado puede requerir revisar varios elementos. Este costo se suma a las comparaciones de los dos bucles.
+
+Aunque `includes` añade trabajo y puede hacer que la ejecución sea más lenta, en esta función no basta con multiplicar sin más su costo máximo por todas las comparaciones: solo se llama cuando dos ventas tienen el mismo cliente. En conjunto, el costo sigue siendo cuadrático en el peor caso, O(n²), pero con más trabajo que si solo se contaran las comparaciones de los bucles.
+
+## Conclusión para la gerente
+
+El reporte se vuelve lento porque, al aumentar la cantidad de ventas, el sistema tiene que revisar muchas más parejas de registros y, además, buscar clientes que ya encontró. Por eso, multiplicar las ventas puede aumentar el tiempo de espera mucho más que en la misma proporción.
