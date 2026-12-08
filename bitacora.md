@@ -238,3 +238,51 @@ Aunque `includes` añade trabajo y puede hacer que la ejecución sea más lenta,
 ## Conclusión para la gerente
 
 El reporte se vuelve lento porque, al aumentar la cantidad de ventas, el sistema tiene que revisar muchas más parejas de registros y, además, buscar clientes que ya encontró. Por eso, multiplicar las ventas puede aumentar el tiempo de espera mucho más que en la misma proporción.
+
+## Comparación de recorridos y espacio
+
+Las dos versiones devolvieron el mismo total para las 10.000 ventas: `492413000`.
+
+| Versión                                                   | Recorridos                                                                    | Arreglos nuevos | Tiempo | Espacio adicional |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------- | ------ | ----------------- |
+| `ventasPorCiudad` con `for`                               | 1 recorrido de las ventas                                                     | 0               | O(n)   | O(1)              |
+| `totalCiudadCadena` con `map`, `filter`, `map` y `reduce` | 2 recorridos completos y otros 2 sobre las ventas que coinciden con la ciudad | 3               | O(n)   | O(n)              |
+
+En `totalCiudadCadena`, el primer `map` y el `filter` recorren las `n` ventas. El segundo `map` y el `reduce` recorren solo las ventas que pasaron el filtro. En el peor caso, todas coinciden, así que se recorren hasta `4n` elementos en total.
+
+La versión con `for` solo pasa una vez por las ventas y acumula el resultado en una variable. No crea arreglos auxiliares.
+
+La versión encadenada crea tres arreglos: el primero con las ventas normalizadas, el segundo con las ventas filtradas y el tercero con sus valores. En el peor caso, esos arreglos pueden crecer proporcionalmente a `n`, por lo que su espacio adicional es O(n).
+
+Ambas versiones son O(n) en tiempo. Aunque la versión encadenada hace hasta cuatro recorridos, la cantidad de trabajo crece proporcionalmente a `n`: O(4n). Al simplificar Big O, se eliminan las constantes, así que O(4n) se expresa como O(n).
+
+## Complejidad espacial de las funciones del motor
+
+Considero `n` como la cantidad de ventas, `d` como la cantidad de ciudades distintas y `p` como la cantidad de productos distintos. La tabla incluye la memoria de las estructuras que cada función crea o devuelve.
+
+| Función                | Complejidad espacial | Justificación                                                                                                                                           |
+| ---------------------- | -------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `valorVenta`           |                 O(1) | Calcula un valor y no crea estructuras que crezcan con la cantidad de ventas.                                                                           |
+| `normalizar`           |                 O(1) | Normaliza un texto a la vez; su espacio es constante respecto de `n`.                                                                                   |
+| `totalVendido`         |                 O(1) | Solo mantiene el acumulador `total`.                                                                                                                    |
+| `ventaMayor`           |                 O(1) | Mantiene una referencia a la venta mayor.                                                                                                               |
+| `ventasPorCiudad`      |                 O(1) | Acumula el total sin crear arreglos.                                                                                                                    |
+| `unidadesVendidas`     |                 O(1) | Solo mantiene un acumulador.                                                                                                                            |
+| `ticketPromedio`       |                 O(1) | Usa variables escalares y llama a `totalVendido`, que no crea arreglos.                                                                                 |
+| `totalVendidoM`        |                 O(1) | `reduce` acumula un número, sin crear un arreglo nuevo.                                                                                                 |
+| `unidadesVendidasM`    |                 O(1) | `reduce` acumula un número.                                                                                                                             |
+| `ventasPorCiudadM`     |                 O(n) | `filter` crea un arreglo con las ventas coincidentes; en el peor caso puede contener las `n` ventas.                                                    |
+| `ventaMayorM`          |                 O(1) | `reduce` mantiene la referencia a la venta mayor, sin crear un arreglo.                                                                                 |
+| `ticketPromedioM`      |                 O(n) | `filter` crea un arreglo de ventas válidas que, en el peor caso, puede contener las `n` ventas.                                                         |
+| `totalPorCiudad`       | O(d), peor caso O(n) | El objeto de totales guarda una entrada por ciudad distinta. Si cada venta corresponde a una ciudad diferente, puede guardar hasta `n` entradas.        |
+| `unidadesPorProducto`  | O(p), peor caso O(n) | El objeto guarda una entrada por producto distinto, hasta `n` en el peor caso.                                                                          |
+| `topProductosPorValor` | O(p), peor caso O(n) | Guarda los totales por producto y crea arreglos/objetos con `Object.entries`, `map` y `slice`. El espacio crece con la cantidad de productos distintos. |
+| `ventasDelDia`         |                 O(n) | `filter` crea un arreglo con las ventas de la fecha; en el peor caso puede incluir las `n` ventas.                                                      |
+
+### Comparación
+
+Las versiones que usan ciclos o `reduce` para mantener solo un acumulador o una referencia usan memoria adicional constante, O(1). Las versiones que crean arreglos mediante `filter`, `map` u `Object.entries` usan espacio proporcional a los elementos procesados, O(n) en el peor caso.
+
+`totalPorCiudad` y `unidadesPorProducto` no guardan necesariamente una entrada por venta: guardan una por cada ciudad o producto distinto. Por eso su espacio puede expresarse como O(d) y O(p), respectivamente; ambos pueden llegar a O(n).
+
+`topProductosPorValor` crea estructuras para reunir y ordenar los totales de todos los productos, aunque al final devuelva solo los primeros `k`. Por eso su espacio depende de la cantidad de productos distintos, no solo de `k`.
