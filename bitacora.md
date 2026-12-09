@@ -286,3 +286,24 @@ Las versiones que usan ciclos o `reduce` para mantener solo un acumulador o una 
 `totalPorCiudad` y `unidadesPorProducto` no guardan necesariamente una entrada por venta: guardan una por cada ciudad o producto distinto. Por eso su espacio puede expresarse como O(d) y O(p), respectivamente; ambos pueden llegar a O(n).
 
 `topProductosPorValor` crea estructuras para reunir y ordenar los totales de todos los productos, aunque al final devuelva solo los primeros `k`. Por eso su espacio depende de la cantidad de productos distintos, no solo de `k`.
+
+### Mediciones
+
+La generación de ventas se realizó antes de iniciar el cronómetro.
+
+|       n |   Original | Versión con `Set` | Conteo con `Map` |
+| ------: | ---------: | ----------------: | ---------------: |
+|   1.000 |   4,747 ms |          0,108 ms |         0,132 ms |
+|   5.000 |  63,674 ms |          0,585 ms |         0,630 ms |
+|  10.000 | 297,286 ms |          1,028 ms |         1,002 ms |
+| 100.000 |  No medido |         12,727 ms |         7,902 ms |
+
+La función original se midió hasta 10.000 ventas; no se probó con 100.000. Los tiempos pueden variar según el equipo y los datos generados.
+
+### Complejidad y uso de memoria
+
+La función original compara pares de ventas, por lo que su tiempo de ejecución es O(n²). Las versiones con `Set` y `Map` recorren las ventas una vez; su tiempo esperado es O(n).
+
+Las nuevas versiones usan memoria adicional para guardar clientes. La versión con `Set` almacena clientes vistos y recurrentes; la versión con `Map` guarda un conteo por cliente. El espacio de ambas es O(u), donde `u` es la cantidad de clientes distintos; en el peor caso, puede ser O(n).
+
+El intercambio es más uso de memoria a cambio de menos tiempo de ejecución. Las mediciones muestran que las versiones con `Set` y `Map` son considerablemente más rápidas, especialmente a medida que aumenta la cantidad de ventas.
